@@ -50,22 +50,22 @@ function setEstadoSync(texto, color) {
     _syncBadge = document.createElement("div");
     _syncBadge.id = "syncBadge";
     _syncBadge.style.cssText =
-      "position:fixed;bottom:12px;right:12px;z-index:9999;padding:6px 12px;" +
-      "border-radius:20px;font-size:12px;font-weight:600;color:#fff;" +
-      "box-shadow:0 2px 8px rgba(0,0,0,.2);opacity:.92;font-family:inherit;" +
+      "position:fixed;bottom:var(--space-sm);right:var(--space-sm);z-index:9999;padding:6px 12px;" +
+      "border-radius:var(--radius-pill);font:500 12px/1 var(--font-display);color:var(--color-accent-ink);" +
+      "box-shadow:var(--shadow-card);opacity:.92;" +
       "pointer-events:none;";
     document.body.appendChild(_syncBadge);
   }
   _syncBadge.textContent = texto;
   _syncBadge.style.background = color;
 }
-window.addEventListener("offline", function () { setEstadoSync("Sin conexión", "#c0392b"); });
-window.addEventListener("online",  function () { setEstadoSync("Conexión restaurada", "#1a5c2e"); });
+window.addEventListener("offline", function () { setEstadoSync("Sin conexión", "var(--color-error)"); });
+window.addEventListener("online",  function () { setEstadoSync("Conexión restaurada", "var(--color-success)"); });
 
 let _guardarNubeTimer = null;
 function guardarDatosEnNube() {
   if (!nubeDisponible || aplicandoCambioRemoto) return;
-  setEstadoSync("Guardando…", "#e67e22");
+  setEstadoSync("Guardando…", "var(--color-warning)");
   // Agrupa las ráfagas de tecleo: en lugar de escribir en la nube en cada
   // letra, espera ~600 ms tras el último cambio y guarda una sola vez.
   clearTimeout(_guardarNubeTimer);
@@ -76,10 +76,10 @@ function guardarDatosEnNube() {
         pedidos: pedidos,
         actualizado: new Date().toISOString()
       });
-      setEstadoSync("Sincronizado", "#1a5c2e");
+      setEstadoSync("Sincronizado", "var(--color-success)");
     } catch (err) {
       console.error("No se pudieron guardar los datos en la nube:", err);
-      setEstadoSync("Sin conexión", "#c0392b");
+      setEstadoSync("Sin conexión", "var(--color-error)");
     }
   }, 600);
 }
@@ -333,17 +333,17 @@ function mostrarNotificacion(mensaje, tipo) {
         cont = document.createElement("div");
         cont.id = "notificaciones";
         cont.style.cssText =
-            "position:fixed;top:16px;right:16px;z-index:10000;display:flex;" +
-            "flex-direction:column;gap:10px;max-width:340px;font-family:inherit;";
+            "position:fixed;top:var(--space-md);right:var(--space-md);z-index:10000;display:flex;" +
+            "flex-direction:column;gap:var(--space-xs);max-width:340px;";
         document.body.appendChild(cont);
     }
-    const colores = { error: "#c0392b", ok: "#1a5c2e", info: "#334155" };
+    const colores = { error: "var(--color-error)", ok: "var(--color-success)", info: "var(--color-graphite)" };
     const aviso = document.createElement("div");
     aviso.textContent = mensaje;
     aviso.style.cssText =
-        "background:" + (colores[tipo] || colores.info) + ";color:#fff;" +
-        "padding:12px 16px;border-radius:10px;font-size:.9rem;font-weight:600;" +
-        "box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;transform:translateX(20px);" +
+        "background:" + (colores[tipo] || colores.info) + ";color:var(--color-accent-ink);" +
+        "padding:var(--space-sm) var(--space-md);border-radius:var(--radius-card);font:600 .9rem var(--font-body);" +
+        "box-shadow:var(--shadow-key);opacity:0;transform:translateX(20px);" +
         "transition:opacity .25s ease, transform .25s ease;";
     cont.appendChild(aviso);
     requestAnimationFrame(function () {
@@ -458,7 +458,7 @@ document.getElementById("heroProductos").textContent = formatNumber(productos.le
 
 const maxMes = gastosMensuales.reduce((maxIdx, val, idx, arr) => val > arr[maxIdx] ? idx : maxIdx, 0);
     document.getElementById("heroMesMax").textContent =
-        gastosMensuales[maxMes] > 0 ? `${meses[maxMes]} · ${formatCurrency(gastosMensuales[maxMes])}` : "–";
+        gastosMensuales[maxMes] > 0 ? `${meses[maxMes]}: ${formatCurrency(gastosMensuales[maxMes])}` : "Sin datos";
 
 renderPriority();
     renderChart(gastosMensuales);
@@ -559,7 +559,11 @@ function renderChartReal(gastosReales) {
   });
 }
 
-const PIE_COLORS = ["#01696f","#a86016","#437a22","#a12c7b","#5ea8af","#eea14a","#7fb25f","#db71b6","#6f6d67","#0c4e54"];
+// Paleta categorica para el grafico de tarta: canvas no puede leer custom
+// properties, asi que aqui se repiten en oklch() los mismos tonos del tema.
+const PIE_COLORS = ["oklch(52% 0.19 258)","oklch(62% 0.15 70)","oklch(55% 0.11 190)","oklch(50% 0.16 320)",
+  "oklch(50% 0.12 150)","oklch(58% 0.1 240)","oklch(55% 0.13 40)","oklch(46% 0.17 285)",
+  "oklch(48% 0.09 140)","oklch(40% 0.03 258)"];
 
 function renderPieChart() {
   const canvas = document.getElementById("pieChart");
@@ -587,8 +591,8 @@ function renderPieChart() {
   const total = entries.reduce((s, e) => s + e[1], 0);
 
   if (!entries.length || total <= 0) {
-    ctx.font = "14px sans-serif";
-    ctx.fillStyle = "#9c9991";
+    ctx.font = "14px 'IBM Plex Sans', sans-serif";
+    ctx.fillStyle = "oklch(50% 0.018 258)";
     ctx.fillText("Sin datos suficientes", 20, canvas.height / 2);
     return;
   }
@@ -609,13 +613,10 @@ function renderPieChart() {
     start += slice;
 
     const item = document.createElement("div");
-    item.style.display = "flex";
-    item.style.alignItems = "center";
-    item.style.gap = "8px";
-    item.style.fontSize = "18px";
+    item.style.cssText = "display:flex;align-items:center;gap:var(--space-xs);font-size:var(--text-sm);";
     const pct = ((value / total) * 100).toFixed(1);
-    item.innerHTML = "<span style=\"width:12px;height:12px;border-radius:3px;background:" + color + ";display:inline-block;\"></span>" +
-      escaparHTML(label) + ": <strong>" + formatCurrency(value) + "</strong> (" + pct + "%)";
+    item.innerHTML = "<span style=\"width:11px;height:11px;border-radius:3px;background:" + color + ";display:inline-block;flex-shrink:0;\"></span>" +
+      escaparHTML(label) + ": <strong class=\"num\">" + formatCurrency(value) + "</strong> <span class=\"num footer-note\">(" + pct + "%)</span>";
     legend.appendChild(item);
   });
 }
@@ -693,8 +694,8 @@ function actualizarResumenProducto(prod) {
     productoResumen.innerHTML = `
     Gasto anual previsto: <strong>${formatCurrency(total)}</strong><br>
     Gasto medio mensual: <strong>${formatCurrency(media)}</strong><br>
-    Mes de mayor gasto: <strong>${meses[idxMax]} · ${formatCurrency(gastosMensuales[idxMax])}</strong><br>
-    Mes de menor gasto: <strong>${meses[idxMin]} · ${formatCurrency(gastosMensuales[idxMin])}</strong>
+    Mes de mayor gasto: <strong>${meses[idxMax]}: ${formatCurrency(gastosMensuales[idxMax])}</strong><br>
+    Mes de menor gasto: <strong>${meses[idxMin]}: ${formatCurrency(gastosMensuales[idxMin])}</strong>
     `;
 }
 
@@ -745,7 +746,7 @@ function actualizarNotaPeriodo() {
     const note = document.getElementById("periodNote");
     if (!note) return;
     const mesRef = currentMonthIndex === 12 ? "Todo el año" : meses[currentMonthIndex];
-    note.textContent = `Año seleccionado: ${currentYear} · Mes de referencia: ${mesRef}`;
+    note.textContent = `Año seleccionado: ${currentYear}. Mes de referencia: ${mesRef}.`;
 }
 
 // ─── Tema ────────────────────────────────────────────────────────────────────
@@ -1307,7 +1308,7 @@ async function enviarReporteSemanal() {
   const estado = document.getElementById('rep-estado');
   if (estado) {
     estado.textContent = 'Enviando...';
-    estado.style.color = '#e67e22';
+    estado.style.color = 'var(--color-warning)';
   }
 
   const reportes = filas.map(f => {
@@ -1349,7 +1350,7 @@ async function enviarReporteSemanal() {
     if (data.resultado === 'ok') {
       if (estado) {
         estado.textContent = `Guardado correctamente (${data.filas} productos)`;
-        estado.style.color = '#1a5c2e';
+        estado.style.color = 'var(--color-success)';
       }
       // Envío confirmado: ahora sí descontamos el stock de cada producto
       // y guardamos la semana en el historico local.
@@ -1374,13 +1375,13 @@ async function enviarReporteSemanal() {
     } else {
       if (estado) {
         estado.textContent = 'Error: ' + data.mensaje;
-        estado.style.color = '#c0392b';
+        estado.style.color = 'var(--color-error)';
       }
     }
   } catch(e) {
     if (estado) {
       estado.textContent = 'Error de conexión';
-      estado.style.color = '#c0392b';
+      estado.style.color = 'var(--color-error)';
     }
   } finally {
     // Google Sheets es la fuente de verdad: releemos el stock desde alli
@@ -1467,18 +1468,18 @@ async function sincronizarStockDesdeSheets() {
     if (estado) {
       if (filas.length === 0) {
         estado.textContent = 'Conectado a Google Sheets, pero todavía no hay ningún reporte semanal guardado.';
-        estado.style.color = '#a86016';
+        estado.style.color = 'var(--color-warning)';
       } else if (filasConStock.length === 0) {
         estado.textContent = 'Conectado a Google Sheets, pero el histórico no trae el dato de stock físico (revisa la consola del navegador, F12).';
-        estado.style.color = '#a86016';
+        estado.style.color = 'var(--color-warning)';
         console.warn('[sincronizarStockDesdeSheets] Ninguna fila del histórico trae "stockFisico". Revisa que el Apps Script devuelva ese campo en accion=historico. Primera fila:', data.reportes[0]);
       } else if (!algunProductoCoincidido) {
         estado.textContent = 'Conectado a Google Sheets, pero ningún nombre del histórico coincide con los productos actuales del inventario.';
-        estado.style.color = '#a86016';
+        estado.style.color = 'var(--color-warning)';
         console.warn('[sincronizarStockDesdeSheets] Ningun producto local coincide por nombre con el historico. Nombres en el historico:', Object.keys(ultimoPorProducto), 'Nombres en el inventario:', productos.map(p => p.producto));
       } else {
-        estado.textContent = 'Stock sincronizado con Google Sheets · ' + new Date().toLocaleTimeString('es-ES');
-        estado.style.color = '#1a5c2e';
+        estado.textContent = 'Stock sincronizado con Google Sheets, ' + new Date().toLocaleTimeString('es-ES');
+        estado.style.color = 'var(--color-success)';
       }
     }
     return true;
@@ -1486,7 +1487,7 @@ async function sincronizarStockDesdeSheets() {
     console.warn('No se pudo sincronizar el stock con Google Sheets:', err);
     if (estado) {
       estado.textContent = 'No se pudo sincronizar el stock con Google Sheets (sin conexión).';
-      estado.style.color = '#c0392b';
+      estado.style.color = 'var(--color-error)';
     }
     return false;
   }
@@ -1562,20 +1563,20 @@ function resetearPassword() {
   const errorEl = document.getElementById('loginError');
   if (!email) {
     errorEl.textContent = 'Escribe tu correo primero para restablecer la contrasena.';
-    errorEl.style.color = '#dc2626';
+    errorEl.style.color = 'var(--color-error)';
     errorEl.style.display = 'block';
     return;
   }
   if (typeof firebase === 'undefined' || !firebase.auth) {
     errorEl.textContent = 'Firebase Auth no disponible.';
-    errorEl.style.color = '#dc2626';
+    errorEl.style.color = 'var(--color-error)';
     errorEl.style.display = 'block';
     return;
   }
   firebase.auth().sendPasswordResetEmail(email)
   .then(() => {
     errorEl.textContent = 'Te hemos enviado un correo para restablecer tu contrasena.';
-    errorEl.style.color = '#059669';
+    errorEl.style.color = 'var(--color-success)';
     errorEl.style.display = 'block';
   })
   .catch((error) => {
@@ -1586,7 +1587,7 @@ function resetearPassword() {
     } else {
       errorEl.textContent = 'Error: ' + error.message;
     }
-    errorEl.style.color = '#dc2626';
+    errorEl.style.color = 'var(--color-error)';
     errorEl.style.display = 'block';
   });
 }
@@ -1673,8 +1674,8 @@ function renderPresupuestoEstimado() {
     tr.innerHTML = `
       <td>${escaparHTML(prod.producto) || 'Producto sin nombre'}</td>
       <td><input type="number" class="pe-consumo-input" min="0" step="1" value="${consumo || ''}" placeholder="0" style="width:110px;"></td>
-      <td>${precio.toLocaleString("es-ES", {minimumFractionDigits: 2, maximumFractionDigits: 4})} &euro; <span style="color:#888;font-size:11px;">(${fuentePrecio})</span></td>
-      <td class="pe-estimado" style="font-weight:600;">${consumo > 0 ? formatNumber(estimado) + ' \u20ac' : '\u2014'}</td>
+      <td>${precio.toLocaleString("es-ES", {minimumFractionDigits: 2, maximumFractionDigits: 4})} &euro; <span style="color:var(--color-muted);font-size:11px;">(${fuentePrecio})</span></td>
+      <td class="pe-estimado" style="font-weight:600;">${consumo > 0 ? formatNumber(estimado) + ' \u20ac' : 'N/D'}</td>
     `;
     const input = tr.querySelector(".pe-consumo-input");
     const celdaEstimado = tr.querySelector(".pe-estimado");
@@ -1819,26 +1820,26 @@ function renderRecomendacionPresupuesto() {
 
   body.innerHTML = "";
   const OPCIONES_PREFERENCIA = [
-    { valor: "alta", texto: "Alta — priorizar" },
-    { valor: "normal", texto: "Normal — automática" },
-    { valor: "baja", texto: "Baja — dejar para el final" }
+    { valor: "alta", texto: "Alta, priorizar" },
+    { valor: "normal", texto: "Normal, automática" },
+    { valor: "baja", texto: "Baja, dejar para el final" }
   ];
 
   function pintarFila(item, incluido) {
     const tr = document.createElement("tr");
     if (!incluido) tr.style.opacity = "0.55";
-    const coberturaTexto = incluido ? (item.necesidad > 0 ? `${Math.round(item.cobertura)}%` : "—") : "Excluido";
+    const coberturaTexto = incluido ? (item.necesidad > 0 ? `${Math.round(item.cobertura)}%` : "N/D") : "Excluido";
     const necesidadTexto = item.necesidad > 0
-      ? `${formatCurrency(item.necesidad)}<br><span style="font-size:11px;color:#888;">${formatNumber(item.unidades)} uds.</span>`
-      : "—";
+      ? `${formatCurrency(item.necesidad)}<br><span style="font-size:11px;color:var(--color-muted);">${formatNumber(item.unidades)} uds.</span>`
+      : "N/D";
     const asignadoTexto = incluido && item.asignado > 0
-      ? `${formatCurrency(item.asignado)}<br><span style="font-size:11px;color:#888;">~${formatNumber(item.unidadesCubiertas)} uds.</span>`
-      : "—";
+      ? `${formatCurrency(item.asignado)}<br><span style="font-size:11px;color:var(--color-muted);">~${formatNumber(item.unidadesCubiertas)} uds.</span>`
+      : "N/D";
     tr.innerHTML = `
       <td style="text-align:center;"><input type="checkbox" class="rp-incluir-check" ${incluido ? "checked" : ""}></td>
       <td><span class="status-chip ${item.status.cls}">${item.status.text}</span></td>
       <td>${escaparHTML(item.prod.producto) || "Producto sin nombre"}</td>
-      <td>${escaparHTML(item.prod.categoria) || "—"}</td>
+      <td>${escaparHTML(item.prod.categoria) || "N/D"}</td>
       <td>
         <select class="rp-preferencia-select" ${incluido ? "" : "disabled"}>
           ${OPCIONES_PREFERENCIA.map(op => `<option value="${op.valor}" ${op.valor === item.preferencia ? "selected" : ""}>${op.texto}</option>`).join("")}

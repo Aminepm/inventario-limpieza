@@ -3,36 +3,36 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Stock Limpieza · Previsión mensual</title>
+<title>Stock de limpieza: previsión mensual</title>
+<meta name="description" content="Panel interno de control de stock, pedidos y presupuesto del material de limpieza del Centro Comercial Vilamarina.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
     <!-- ===== LOGIN OVERLAY ===== -->
-<div id="loginOverlay" style="display:flex; position:fixed; inset:0; z-index:9999; background:rgba(15,17,23,0.85); backdrop-filter:blur(6px); align-items:center; justify-content:center; font-family:'Manrope',sans-serif;">
-  <div style="background:#ffffff; border-radius:20px; padding:40px 36px; width:100%; max-width:420px; box-shadow:0 20px 60px rgba(0,0,0,0.35); display:flex; flex-direction:column; gap:20px;">
-    <div style="text-align:center; margin-bottom:4px;">
-      <img src="Logo-vilamarina.jpg" alt="Vilamarina" style="height:56px; object-fit:contain; margin-bottom:14px;" onerror="this.style.display='none'">
-      <h2 style="margin:0; font-size:1.4rem; color:#111827; font-weight:700;">Material Limpieza</h2>
-      <p style="margin:6px 0 0; color:#6b7280; font-size:.9rem;">Centro Comercial Vilamarina</p>
+<div id="loginOverlay" class="login-overlay">
+  <div class="login-card">
+    <div class="login-brand">
+      <img src="Logo-vilamarina.jpg" alt="Vilamarina" onerror="this.style.display='none'">
+      <h2>Material limpieza</h2>
+      <p>Centro Comercial Vilamarina</p>
     </div>
-    <div style="display:flex; flex-direction:column; gap:14px;">
-      <div>
-        <label style="font-size:.82rem; color:#374151; font-weight:600; display:block; margin-bottom:5px;">Correo electrónico</label>
-      <input id="loginEmail" type="email" placeholder="correo@ejemplo.com" style="width:100%; padding:11px 14px; border-radius:10px; border:1.5px solid #d1d5db; background:#f9fafb; color:#111827; font-size:.95rem; box-sizing:border-box; outline:none;">
+    <div class="login-fields">
+      <div class="login-field">
+        <label for="loginEmail">Correo electrónico</label>
+        <input id="loginEmail" class="login-input" type="email" placeholder="correo@ejemplo.com">
       </div>
-      <div>
-        <label style="font-size:.82rem; color:#374151; font-weight:600; display:block; margin-bottom:5px;">Contraseña</label>
-      <input id="loginPassword" type="password" placeholder="••••••••" style="width:100%; padding:11px 14px; border-radius:10px; border:1.5px solid #d1d5db; background:#f9fafb; color:#111827; font-size:.95rem; box-sizing:border-box; outline:none;">
+      <div class="login-field">
+        <label for="loginPassword">Contraseña</label>
+        <input id="loginPassword" class="login-input" type="password" placeholder="••••••••">
       </div>
     </div>
-    <p id="loginError" style="color:#dc2626; font-size:.85rem; margin:0; display:none;"></p>
-    <button id="loginBtn" onclick="loginConFirebase()" style="padding:13px; border-radius:10px; border:none; background:#4f46e5; color:#fff; font-size:1rem; font-weight:700; cursor:pointer; letter-spacing:.3px;">Entrar</button>
-      <button type="button" id="resetPassBtn" onclick="resetearPassword()" style="margin-top:12px; background:none; border:none; color:#4f46e5; font-size:.85rem; cursor:pointer; text-decoration:underline; padding:0;">¿Olvidaste tu contraseña?</button>
+    <p id="loginError" class="login-error"></p>
+    <button id="loginBtn" class="btn btn-primary login-submit" onclick="loginConFirebase()">Entrar</button>
+    <button type="button" id="resetPassBtn" class="login-link" onclick="resetearPassword()">¿Olvidaste tu contraseña?</button>
   </div>
-</div>
 </div>
 <div class="zoom-wrapper" style="visibility:hidden">
 <a class="sr-only" href="#contenido">Saltar al contenido</a>
@@ -45,44 +45,44 @@
 <p>Centro Comercial Vilamarina</p>
 </div>
 </div>
+<div class="nav-strip" aria-hidden="true"></div>
 <nav class="nav-links" aria-label="Secciones">
-<a class="active" href="#resumen">Resumen</a>
-<a href="#inventario">Inventario</a>
-<a href="#precios">Precios por mes</a>
-<a href="#gasto">Gasto mensual</a>
-<a href="#pedidos">Pedidos</a>
-<a href="#presupuesto-estimado">Presupuesto estimado</a>
-<a href="#recomendacion-presupuesto">Recomendación presupuesto</a>
-<a href="#reporte">Reporte semanal</a>
+<a class="active" href="#resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Resumen</a>
+<a href="#inventario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 7.5 12 3 3 7.5l9 4.5 9-4.5Z"/><path d="M3 7.5v9L12 21l9-4.5v-9"/><path d="M12 12v9"/></svg>Inventario</a>
+<a href="#precios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.6 11.3 12.7 3.4a2 2 0 0 0-1.4-.6H4.9A1.9 1.9 0 0 0 3 4.7v6.4c0 .5.2 1 .6 1.4l7.9 7.9a2 2 0 0 0 2.8 0l6.3-6.3a2 2 0 0 0 0-2.8Z"/><circle cx="8" cy="8.5" r="1.3"/></svg>Precios por mes</a>
+<a href="#gasto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><line x1="6" y1="20" x2="6" y2="11"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="18" y1="20" x2="18" y2="15"/></svg>Gasto mensual</a>
+<a href="#pedidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2h6v4H9z"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="16" y2="16"/></svg>Pedidos</a>
+<a href="#presupuesto-estimado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><circle cx="8" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="16" cy="12" r="1"/><circle cx="8" cy="16" r="1"/><circle cx="12" cy="16" r="1"/><circle cx="16" cy="16" r="1"/></svg>Presupuesto estimado</a>
+<a href="#recomendacion-presupuesto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Recomendación presupuesto</a>
+<a href="#reporte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>Reporte semanal</a>
 </nav>
 <div class="sidebar-card">
-<h3>Descripción rápida</h3>
-<p>Control de Stock de almacen de Limpieza.</p>
+<h2>Descripción rápida</h2>
+<p>Control de stock de almacén de limpieza.</p>
 </div>
 </aside>
 <main class="main" id="contenido">
 <header class="topbar">
 <div class="topbar-left">
 <h2>Panel material limpieza</h2>
-<p>GERENCIA-EQUIPO DE LIMPIEZA.</p>
+<p>Gerencia y equipo de limpieza</p>
 </div>
 <div class="topbar-actions">
 <button class="btn btn-primary" id="exportarCsv">Exportar CSV</button>
 <button class="theme-toggle" data-theme-toggle aria-label="Cambiar tema"></button>
-            <button class="btn btn-secondary" onclick="cerrarSesion()" style="font-size:.85rem;">Cerrar sesion</button>
+<button class="btn btn-secondary" onclick="cerrarSesion()">Cerrar sesión</button>
 </div>
 </header>
 <div class="content">
 <section class="hero" id="resumen">
 <div>
-<span class="eyebrow">Control operativo · previsión real</span>
 <h3>Panel interno para controlar el material de limpieza del centro comercial.</h3>
 <p>Puedes ir metiendo el consumo mensual y los precios de cada mes para tener una idea del gasto del año.</p>
 <div class="hero-grid">
 <div class="mini-stat"><span>Productos activos</span><strong id="heroProductos">0</strong></div>
 <div class="mini-stat"><span>Coste anual previsto</span><strong id="heroCoste">0 €</strong></div>
 <div class="mini-stat"><span>Alertas de reposición</span><strong id="heroAlertas">0</strong></div>
-<div class="mini-stat"><span>Mes de mayor gasto</span><strong id="heroMesMax">–</strong></div>
+<div class="mini-stat"><span>Mes de mayor gasto</span><strong id="heroMesMax">Sin datos</strong></div>
 </div>
 </div>
 <section class="panel" id="controlPie" style="align-self:start;">
@@ -92,9 +92,9 @@
 <p>Reparto por producto (usa el gasto real si ya hay pedidos; si no, la previsión).</p>
 </div>
 </div>
-<div class="panel-body" style="display:flex; gap: var(--space-4); align-items:center; flex-wrap:wrap;">
-<canvas id="pieChart" width="380" height="380"></canvas>
-<div id="pieLegend" style="display:grid; gap:8px; flex:1; min-width:160px;"></div>
+<div class="panel-body" style="display:flex; gap: var(--space-md); align-items:center; flex-wrap:wrap;">
+<canvas id="pieChart" width="380" height="380" aria-hidden="true"></canvas>
+<div id="pieLegend" style="display:grid; gap:var(--space-xs); flex:1; min-width:160px;"></div>
 </div>
 </section>
 </section>
@@ -165,10 +165,10 @@
 <span class="panel-caret" data-panel-caret>❯</span>
 <div>
 <h4>Gasto mensual</h4>
-<p>Real = lo que has registrado en "Pedidos". Previsto = estimación según los precios configurados.</p>
+<p>Real: lo que has registrado en “Pedidos”. Previsto: estimación según los precios configurados.</p>
 </div>
 </div>
-<div class="fields-row" style="display:flex; gap: var(--space-3);">
+<div class="fields-row" style="display:flex; gap: var(--space-sm);">
 <div class="field" style="margin-bottom:0;">
 <label for="yearSelect">Año</label>
 <select id="yearSelect"></select>
@@ -180,11 +180,11 @@
 </div>
 </div>
 <div class="panel-body is-collapsed">
-<h5 style="margin-bottom:12px;">Gasto real (pedidos registrados)</h5>
+<h5 style="margin-bottom:var(--space-sm);">Gasto real (pedidos registrados)</h5>
 <div class="chart-box" id="chartBoxReal"></div>
-<h5 style="margin:28px 0 12px;">Gasto previsto (estimación)</h5>
+<h5 style="margin:var(--space-lg) 0 var(--space-sm);">Gasto previsto (estimación)</h5>
 <div class="chart-box" id="chartBox"></div>
-<p class="period-note" id="periodNote">Año seleccionado: 2026 · Mes de referencia: Todo el año</p>
+<p class="period-note" id="periodNote">Año seleccionado: 2026. Mes de referencia: Todo el año.</p>
 </div>
 </section>
 
@@ -198,7 +198,7 @@
 </div>
 </div>
 <div class="panel-body is-collapsed">
-<div style="display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px;">
+<div style="display:flex; gap:var(--space-md); flex-wrap:wrap; align-items:flex-end; margin-bottom:var(--space-md);">
 <div class="field" style="margin-bottom:0;">
 <label for="pedido-fecha">Fecha</label>
 <input type="date" id="pedido-fecha">
@@ -215,7 +215,7 @@
 <label for="pedido-precio">Precio unidad (€)</label>
 <input type="number" id="pedido-precio" min="0" step="0.01" placeholder="0,00">
 </div>
-<button class="btn btn-secondary" id="addPedido" type="button" style="height:44px;">+ Añadir pedido</button>
+<button class="btn btn-secondary" id="addPedido" type="button">+ Añadir pedido</button>
 </div>
 <div class="table-wrap">
 <table>
@@ -225,13 +225,13 @@
 <tbody id="pedidosBody"></tbody>
 </table>
 </div>
-<div class="forecast-result" id="pedidosResumen" style="margin-top:16px;"></div>
+<div class="forecast-result" id="pedidosResumen" style="margin-top:var(--space-md);"></div>
 </div>
 </section>
 </section>
 
 <!-- ===== REPORTE SEMANAL ===== -->
-<section class="panel" id="presupuesto-estimado" style="margin-top:24px;">
+<section class="panel" id="presupuesto-estimado" style="margin-top:var(--space-lg);">
 <div class="panel-header panel-toggle" data-panel-toggle tabindex="0" role="button" aria-expanded="false">
 <span class="panel-caret" data-panel-caret>❯</span>
 <div>
@@ -240,7 +240,7 @@
 </div>
 </div>
 <div class="panel-body is-collapsed">
-<div class="table-wrap" style="margin-bottom:16px;">
+<div class="table-wrap" style="margin-bottom:var(--space-md);">
     <table>
     <thead>
     <tr><th>Producto</th><th>Consumo anual estimado (uds.)</th><th>Precio unitario</th><th>Presupuesto estimado</th></tr>
@@ -248,20 +248,20 @@
     <tbody id="presupuestoEstimadoBody"></tbody>
     </table>
 </div>
-<div style="font-weight:700; font-size:1.1rem;">Presupuesto anual estimado total: <span id="presupuestoEstimadoTotal">Sin datos todavia</span></div>
+<div style="font-weight:700; font-size:var(--text-lg);">Presupuesto anual estimado total: <span id="presupuestoEstimadoTotal" class="num">Sin datos todavía</span></div>
 </div>
 </section>
 
-<section class="panel" id="recomendacion-presupuesto" style="margin-top:24px;">
+<section class="panel" id="recomendacion-presupuesto" style="margin-top:var(--space-lg);">
 <div class="panel-header">
 <div class="panel-toggle" data-panel-toggle tabindex="0" role="button" aria-expanded="false">
 <span class="panel-caret" data-panel-caret>❯</span>
 <div>
 <h4>Recomendación según presupuesto</h4>
-<p>Indica el dinero disponible y el periodo que quieres cubrir, con mes y año (por ejemplo, de este mes a enero de 2027). La app reparte el presupuesto priorizando primero los productos con más riesgo de quedarse sin stock y te dice cuántas unidades corresponden a cada importe. En "Incluir" puedes quitar y poner los productos que quieras que entren en el reparto, y en "Preferencia" marcar tus favoritos como Alta o Baja.</p>
+<p>Indica el dinero disponible y el periodo que quieres cubrir, con mes y año (por ejemplo, de este mes a enero de 2027). La app reparte el presupuesto priorizando primero los productos con más riesgo de quedarse sin stock y te dice cuántas unidades corresponden a cada importe. En “Incluir” puedes quitar y poner los productos que quieras que entren en el reparto, y en “Preferencia” marcar tus favoritos como alta o baja.</p>
 </div>
 </div>
-<div class="fields-row" style="display:flex; gap: var(--space-3); flex-wrap:wrap; align-items:flex-end;">
+<div class="fields-row" style="display:flex; gap: var(--space-sm); flex-wrap:wrap; align-items:flex-end;">
 <div class="field" style="margin-bottom:0;">
 <label for="rp-presupuesto">Presupuesto disponible (€)</label>
 <input type="number" id="rp-presupuesto" min="0" step="0.01" placeholder="0,00" style="width:160px;">
@@ -286,7 +286,7 @@
 </div>
 <div class="panel-body is-collapsed">
 <div class="forecast-result" id="rpResumen">Introduce un presupuesto para ver la recomendación.</div>
-<div class="table-wrap" style="margin-top:16px;">
+<div class="table-wrap" style="margin-top:var(--space-md);">
 <table>
 <thead>
 <tr><th>Incluir</th><th>Prioridad</th><th>Producto</th><th>Categoría</th><th>Preferencia</th><th>Necesidad del periodo</th><th>Presupuesto recomendado</th><th>Cobertura conseguida</th></tr>
@@ -297,17 +297,17 @@
 </div>
 </section>
 
-<section class="panel" id="reporte" style="margin-top:40px;">
+<section class="panel" id="reporte" style="margin-top:var(--space-xl);">
 <div class="panel-header panel-toggle" data-panel-toggle tabindex="0" role="button" aria-expanded="false">
 <span class="panel-caret" data-panel-caret>❯</span>
 <div>
 <h4>Reporte semanal de stock</h4>
 <p>Cada lunes selecciona productos del inventario e introduce las unidades gastadas. El stock se sincroniza automáticamente con el histórico de Google Sheets al abrir este panel.</p>
-<p id="rep-sync-estado" style="font-size:.8rem; color:#6b7280; margin-top:4px;"></p>
+<p id="rep-sync-estado" class="footer-note" style="margin-top:var(--space-2xs);"></p>
 </div>
 </div>
 <div class="panel-body is-collapsed">
-<div style="display:flex; gap:16px; flex-wrap:wrap; margin-bottom:20px;">
+<div style="display:flex; gap:var(--space-md); flex-wrap:wrap; margin-bottom:var(--space-lg);">
 <div class="field" style="margin-bottom:0;">
 <label for="rep-fecha">Fecha del reporte</label>
 <input type="date" id="rep-fecha">
@@ -321,7 +321,7 @@
 <input type="number" id="rep-anio" style="width:100px;">
 </div>
 </div>
-<div class="table-wrap" style="margin-bottom:20px;">
+<div class="table-wrap" style="margin-bottom:var(--space-lg);">
     <table>
     <thead>
     <tr><th>Producto</th><th>Categoria</th><th>Stock actual</th><th>Existencias en stock</th><th>Unidades gastadas esta semana</th></tr>
@@ -329,7 +329,7 @@
     <tbody id="reporteBody"></tbody>
     </table>
     </div><button class="btn btn-primary" onclick="enviarReporteSemanal()">Guardar reporte semanal en Google Sheets</button>
-<span id="rep-estado" style="margin-left:16px; font-weight:600;"></span>
+<span id="rep-estado" style="margin-left:var(--space-md); font-weight:600;"></span>
 </div>
 </section>
 
@@ -341,13 +341,13 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
 <!-- Nucleo: render de tablas, pedidos, login y sincronizacion con Firebase -->
-<script src="js/core.js?v=14"></script>
+<script src="js/core.js?v=15"></script>
 
 <!-- Fases: cada una anade funcionalidad sobre el nucleo, en orden -->
-<script src="js/fases/fase1-alertas-reposicion.js?v=2"></script>
-<script src="js/fases/fase2-comparativa-gasto.js?v=1"></script>
+<script src="js/fases/fase1-alertas-reposicion.js?v=3"></script>
+<script src="js/fases/fase2-comparativa-gasto.js?v=2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="js/fases/fase4-usabilidad-datos.js?v=1"></script>
+<script src="js/fases/fase4-usabilidad-datos.js?v=2"></script>
 <script src="js/fases/fase5-informe-pdf.js?v=2"></script>
 
 <!-- Complementos: no son una fase numerada, se apoyan en las anteriores -->

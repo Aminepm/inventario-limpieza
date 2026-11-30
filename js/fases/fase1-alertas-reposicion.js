@@ -59,12 +59,12 @@
    function inyectarEstilos() {
           if (document.getElementById("mejoras-estilos")) return;
           var css = ""
-            + ".sem-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}"
-            + ".sem-rojo{background:#e5484d}.sem-ambar{background:#f5a623}.sem-verde{background:#30a46c}"
-            + ".sem-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;margin-left:8px;vertical-align:middle}"
-            + ".sem-badge.sem-rojo{background:#fdd;color:#b3161a}.sem-badge.sem-ambar{background:#fef0d5;color:#8a5a00}.sem-badge.sem-verde{background:#d7f2e3;color:#1a7a4f}"
-            + ".hero-alerta-activa{color:#b3161a !important}"
-            + ".prio-cobertura{font-size:12px;opacity:.85;margin-top:4px}";
+            + ".sem-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:var(--space-2xs,6px);vertical-align:middle}"
+            + ".sem-rojo{background:var(--color-error)}.sem-ambar{background:var(--color-warning)}.sem-verde{background:var(--color-success)}"
+            + ".sem-badge{display:inline-flex;align-items:center;gap:.35em;padding:2px var(--space-xs,8px);border-radius:var(--radius-pill);font:500 11px/1.4 var(--font-display);margin-left:var(--space-xs,8px);vertical-align:middle}"
+            + ".sem-badge.sem-rojo{background:var(--color-error-wash);color:var(--color-error)}.sem-badge.sem-ambar{background:var(--color-warning-wash);color:var(--color-warning)}.sem-badge.sem-verde{background:var(--color-success-wash);color:var(--color-success)}"
+            + ".hero-alerta-activa{color:var(--color-error) !important}"
+            + ".prio-cobertura{font-size:12px;color:var(--color-muted);margin-top:4px}";
           var s = document.createElement("style");
           s.id = "mejoras-estilos";
           s.textContent = css;

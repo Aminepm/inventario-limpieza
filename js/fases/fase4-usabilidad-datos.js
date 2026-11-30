@@ -23,18 +23,18 @@
          if (!cont) {
                  cont = document.createElement("div");
                  cont.id = "mejoras-toast";
-                 cont.style.cssText = "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;flex-direction:column;gap:8px;";
+                 cont.style.cssText = "position:fixed;bottom:var(--space-lg,20px);left:50%;transform:translateX(-50%);z-index:99999;display:flex;flex-direction:column;gap:var(--space-xs,8px);";
                  document.body.appendChild(cont);
          }
          var t = document.createElement("div");
-         t.style.cssText = "background:#111827;color:#fff;padding:12px 16px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;align-items:center;gap:14px;font-size:14px;";
+         t.style.cssText = "background:var(--color-graphite);color:var(--color-graphite-ink);padding:var(--space-sm,12px) var(--space-md,16px);border-radius:var(--radius-card);box-shadow:var(--shadow-key);display:flex;align-items:center;gap:var(--space-sm,14px);font:500 14px/1.3 var(--font-body);";
          var span = document.createElement("span");
          span.textContent = msg;
          t.appendChild(span);
          if (accionTexto && accionFn) {
                  var btn = document.createElement("button");
                  btn.textContent = accionTexto;
-                 btn.style.cssText = "background:#30a46c;color:#fff;border:none;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600;";
+                 btn.style.cssText = "background:var(--color-accent);color:var(--color-accent-ink);border:none;border-radius:var(--radius-input);padding:6px 12px;cursor:pointer;font:600 13px/1 var(--font-display);";
                  btn.addEventListener("click", function () {
                            accionFn();
                            if (t.parentNode) t.parentNode.removeChild(t);
@@ -57,7 +57,7 @@
          input.id = "buscadorInventario";
          input.type = "search";
          input.placeholder = "Buscar producto o categoria...";
-         input.style.cssText = "width:100%;max-width:320px;padding:8px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:14px;";
+         input.style.cssText = "width:100%;max-width:320px;min-height:40px;padding:8px 12px;border:1px solid var(--color-rule-2);border-radius:var(--radius-input);background:var(--color-paper-2);color:var(--color-ink);font:400 14px var(--font-body);";
          wrap.appendChild(input);
          tabla.parentNode.insertBefore(wrap, tabla);
          input.addEventListener("input", function () {
@@ -131,7 +131,7 @@
                  var edit = document.createElement("button");
                  edit.className = "btn-editar-pedido";
                  edit.textContent = "Editar";
-                 edit.style.cssText = "margin-right:6px;background:#e8eef6;color:#1f2937;border:none;border-radius:8px;padding:4px 10px;cursor:pointer;";
+                 edit.style.cssText = "margin-right:6px;background:var(--color-paper-3);color:var(--color-ink);border:1px solid var(--color-rule-2);border-radius:var(--radius-input);padding:4px 10px;cursor:pointer;font:500 13px var(--font-display);";
                  edit.addEventListener("click", function () {
                            var p = leerPedidos().filter(function (x) { return String(x.id) === String(id); })[0];
                            if (!p) return;
