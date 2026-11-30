@@ -1,8 +1,9 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: Cobalt (deal 3/3, seed internal-inventory-stock-control-db65·a19b5fb1·2026-11-30·r0) · redesign: full
- * nav: kept (sidebar + topbar, recomposed as an independent scroll shell) · signature: the inventory table as a ruled ledger, mono stock figures · states: light/dark, collapsed/expanded panels, status ok/low/risk
+ * nav: kept (sticky sidebar + sticky topbar, whole page scrolls, as before) · signature: the inventory table as a ruled ledger, mono stock figures · states: light/dark, collapsed/expanded panels, status ok/low/risk
  * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: P, leaned harder into the real-vs-previsto split (gate 48/67 fixes, mono ledger figures, a dedicated origin tag) so the one argument — act on real numbers, not forecasts — reads on every KPI */
 /* Hallmark · dismissed F4 · three keycap tiers (primary/secondary/danger) are distinct app actions on a data tool, not competing marketing CTAs */
+/* Hallmark · open Floor 56, by design · the sidebar (left column) and the topbar (top of the main column) sit on perpendicular axes and never overlap; an independent-scroll shell was tried instead and broke under the page's own zoom(0.78) hack, so the proven sticky-both layout stays */
 /* Hallmark · open Floor 62, by design · gated by Firebase auth: the login card (not a blank page) ships at rest; the dashboard stays hidden until a real session exists, which is correct for a private inventory tool, not a scripting-dependent reveal bug */
 @import url("./tokens.css");
 @import url("./base.css");
@@ -48,10 +49,10 @@ a { text-decoration: none; }
 
 /* ── App shell ───────────────────────────────────────────────────────────── */
 .zoom-wrapper { zoom: 0.78; }
-.app-shell { display: grid; grid-template-columns: 264px minmax(0, 1fr); height: 100vh; }
+.app-shell { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; }
 .sidebar {
   background: var(--color-paper-2); border-right: var(--rule-hair) solid var(--color-rule);
-  padding: var(--space-lg); height: 100vh; overflow-y: auto;
+  padding: var(--space-lg); position: sticky; top: 0; height: 100vh; overflow-y: auto;
   display: flex; flex-direction: column; gap: var(--space-lg);
 }
 .brand { display: flex; align-items: center; gap: var(--space-sm); }
@@ -76,7 +77,7 @@ a { text-decoration: none; }
 .sidebar-card h2 { font-size: var(--text-sm); margin-bottom: var(--space-2xs); }
 .sidebar-card p { font-size: var(--text-xs); color: var(--color-muted); }
 
-.main { min-width: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; }
+.main { min-width: 0; }
 .topbar {
   position: sticky; top: 0; z-index: var(--z-sticky-nav);
   backdrop-filter: blur(14px); background: color-mix(in oklab, var(--color-paper) 86%, transparent);
@@ -207,9 +208,8 @@ td input[type="number"] { font-family: var(--font-outlier); font-variant-numeric
 
 /* ── Responsive ──────────────────────────────────────────────────────────── */
 @media (max-width: 1100px) {
-  .app-shell { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .app-shell { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: relative; height: auto; overflow-y: visible; border-right: 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
-  .main { height: auto; overflow-y: visible; }
   .hero, .section-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
