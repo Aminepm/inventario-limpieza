@@ -167,6 +167,7 @@ td input, td select {
 }
 td input[type="number"] { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
 .forecast-units, .forecast-cost, .pe-estimado, .rep-stock-actual { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cobertura-cell { color: var(--color-muted); font-size: var(--text-sm); white-space: nowrap; }
 .acciones-cell { display: flex; gap: var(--space-xs); flex-wrap: wrap; }
 
 .status-chip { display: inline-flex; align-items: center; gap: 0.5em; font: 500 var(--text-sm) var(--font-display); white-space: nowrap; }

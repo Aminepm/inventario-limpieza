@@ -292,6 +292,18 @@ function statusData(stock, minimo, consumo) {
     return { text: "Correcto", cls: "status-ok", level: 1, cobertura };
 }
 
+// Misma logica que previsionTexto() en pantalla.html: con el stock y el
+// consumo mensual actuales, hasta que fecha aproximada llega el stock.
+function previsionCobertura(stock, consumo) {
+    if (stock <= 0) return "Sin stock";
+    if (consumo <= 0) return "Sin datos de consumo";
+    const dias = Math.round((stock / consumo) * 30.44);
+    if (dias < 1) return "Se agota hoy";
+    const fecha = new Date();
+    fecha.setDate(fecha.getDate() + dias);
+    return "Cubierto hasta el " + fecha.toLocaleDateString("es-ES", { day: "numeric", month: "long" });
+}
+
 function forecastAnnualUnits(consumo) {
     return Math.ceil(consumo * 12);
 }
@@ -371,6 +383,7 @@ function crearFilaProducto(prod) {
     <td><input data-field="costeBase" type="number" min="0" step="0.01" value="${prod.costeBase}"></td>
     <td><input data-field="plazo" type="number" min="0" step="0.5" value="${prod.plazo}"></td>
     <td class="status-cell"></td>
+    <td class="cobertura-cell"></td>
     <td class="forecast-units"></td>
     <td class="forecast-cost"></td>
     <td class="acciones-cell">
@@ -440,6 +453,7 @@ productos.forEach(prod => {
                   const tr = inventoryBody.querySelector(`tr[data-id="${prod.id}"]`);
     if (tr) {
         tr.querySelector(".status-cell").innerHTML = `<span class="status-chip ${status.cls}">${status.text}</span>`;
+        tr.querySelector(".cobertura-cell").textContent = previsionCobertura(prod.stock, prod.consumo);
         tr.querySelector(".forecast-units").textContent = formatNumber(annualUnits);
         tr.querySelector(".forecast-cost").textContent = formatCurrency(annualCost);
         // El stock puede cambiar por vias que no pasan por este input (pedidos,
