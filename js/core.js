@@ -438,6 +438,7 @@ function refrescarDashboard() {
     let totalGastoAnual = 0;
     let alertCount = 0;
     const gastosMensuales = new Array(12).fill(0);
+    let proximaReposicion = null;
 
 productos.forEach(prod => {
     const status = statusData(prod.stock, prod.minimo, prod.consumo);
@@ -446,6 +447,18 @@ productos.forEach(prod => {
     totalGastoAnual += annualCost;
     if (status.level >= 2) alertCount++;
 
+    if (prod.consumo > 0) {
+        const diasCobertura = (Number(prod.stock) || 0) / prod.consumo * 30.44;
+        if (!proximaReposicion || diasCobertura < proximaReposicion.dias) {
+            proximaReposicion = {
+                dias: diasCobertura,
+                nombre: prod.producto || "Producto sin nombre",
+                texto: previsionCobertura(prod.stock, prod.consumo),
+                cls: status.cls
+            };
+        }
+    }
+
                   meses.forEach((_, i) => {
                       gastosMensuales[i] += prod.consumo * (prod.preciosMensuales[i] || prod.costeBase || 0);
                   });
@@ -453,7 +466,9 @@ productos.forEach(prod => {
                   const tr = inventoryBody.querySelector(`tr[data-id="${prod.id}"]`);
     if (tr) {
         tr.querySelector(".status-cell").innerHTML = `<span class="status-chip ${status.cls}">${status.text}</span>`;
-        tr.querySelector(".cobertura-cell").textContent = previsionCobertura(prod.stock, prod.consumo);
+        const coberturaCell = tr.querySelector(".cobertura-cell");
+        coberturaCell.textContent = previsionCobertura(prod.stock, prod.consumo);
+        coberturaCell.className = "cobertura-cell " + status.cls;
         tr.querySelector(".forecast-units").textContent = formatNumber(annualUnits);
         tr.querySelector(".forecast-cost").textContent = formatCurrency(annualCost);
         // El stock puede cambiar por vias que no pasan por este input (pedidos,
@@ -469,6 +484,14 @@ productos.forEach(prod => {
 document.getElementById("heroProductos").textContent = formatNumber(productos.length);
     document.getElementById("heroCoste").textContent = formatCurrency(totalGastoAnual);
     document.getElementById("heroAlertas").textContent = formatNumber(alertCount);
+
+const heroProximaReposicion = document.getElementById("heroProximaReposicion");
+    if (heroProximaReposicion) {
+        heroProximaReposicion.textContent = proximaReposicion
+            ? proximaReposicion.nombre + ": " + proximaReposicion.texto
+            : "Sin datos de consumo";
+        heroProximaReposicion.className = "mini-stat-text" + (proximaReposicion ? " " + proximaReposicion.cls : "");
+    }
 
 const maxMes = gastosMensuales.reduce((maxIdx, val, idx, arr) => val > arr[maxIdx] ? idx : maxIdx, 0);
     document.getElementById("heroMesMax").textContent =
@@ -508,8 +531,7 @@ sorted.forEach(prod => {
     div.className = "note-item";
     div.innerHTML = `
     <h5>${escaparHTML(prod.producto) || "Producto sin nombre"}</h5>
-    <p>Estado: <strong>${status.text}</strong> &nbsp;·&nbsp;
-    Gasto anual: <strong>${formatCurrency(gastoAnualProducto(prod))}</strong><br>
+    <p>Estado: <strong>${status.text}</strong>, gasto anual: <strong>${formatCurrency(gastoAnualProducto(prod))}</strong><br>
     Punto de pedido sugerido: <strong>${formatNumber(reorderPoint)}</strong></p>
     `;
     priorityList.appendChild(div);
