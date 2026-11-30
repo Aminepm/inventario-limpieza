@@ -76,7 +76,7 @@
                  if (base[i] > maxVal) { maxVal = base[i]; maxIdx = i; }
          }
          if (maxVal <= 0) return;
-         el.textContent = MESES[maxIdx] + " - " + fmtEUR(maxVal);
+         el.textContent = MESES[maxIdx] + ": " + fmtEUR(maxVal);
          marcarOrigen(el, etiqueta);
    }
 
@@ -118,20 +118,20 @@
                  if (header && header.parentNode) header.parentNode.insertBefore(box, header.nextSibling);
                  else seccion.appendChild(box);
          }
-         var color = desviacion > 5 ? "#b3161a" : (desviacion < -5 ? "#1a7a4f" : "#8a5a00");
+         var colorCls = desviacion > 5 ? "up" : (desviacion < -5 ? "down" : "flat");
          var signo = desviacion >= 0 ? "+" : "";
          box.innerHTML = ""
            + '<h4 style="margin:0 0 4px 0;">Comparativa acumulada ' + anio + '</h4>'
-           + '<p style="margin:0 0 10px 0;font-size:13px;opacity:.8;">Gasto real registrado frente al presupuesto previsto del ano.</p>'
-           + '<div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:10px;">'
-           +   '<div><div style="font-size:12px;opacity:.7;">Real acumulado</div><strong>' + fmtEUR(totalReal) + '</strong></div>'
-           +   '<div><div style="font-size:12px;opacity:.7;">Presupuesto anual</div><strong>' + fmtEUR(totalPrevisto) + '</strong></div>'
-           +   '<div><div style="font-size:12px;opacity:.7;">Desviacion</div><strong style="color:' + color + ';">' + signo + desviacion.toFixed(1) + '%</strong></div>'
+           + '<p class="footer-note" style="margin:0 0 10px 0;">Gasto real registrado frente al presupuesto previsto del año.</p>'
+           + '<div style="display:flex;gap:var(--space-lg,24px);flex-wrap:wrap;margin-bottom:10px;">'
+           +   '<div class="comparativa-stat"><div class="comparativa-label">Real acumulado</div><strong class="num">' + fmtEUR(totalReal) + '</strong></div>'
+           +   '<div class="comparativa-stat"><div class="comparativa-label">Presupuesto anual</div><strong class="num">' + fmtEUR(totalPrevisto) + '</strong></div>'
+           +   '<div class="comparativa-stat"><div class="comparativa-label">Desviación</div><strong class="num comparativa-value ' + colorCls + '">' + signo + desviacion.toFixed(1) + '%</strong></div>'
            + '</div>'
-           + '<div style="background:#e7e7e7;border-radius:999px;height:12px;overflow:hidden;">'
-           +   '<div style="width:' + pct.toFixed(1) + '%;height:100%;background:#30a46c;transition:width .4s;"></div>'
+           + '<div class="comparativa-track">'
+           +   '<div class="comparativa-fill" style="width:' + pct.toFixed(1) + '%"></div>'
            + '</div>'
-           + '<div style="font-size:12px;opacity:.7;margin-top:4px;">' + pct.toFixed(1) + '% del presupuesto ejecutado</div>';
+           + '<div class="footer-note" style="margin-top:4px;">' + pct.toFixed(1) + '% del presupuesto ejecutado</div>';
    }
 
    function notaActualizacion() {
@@ -150,12 +150,12 @@
 
    function inyectarEstilos() {
          if (document.getElementById("fase2-estilos")) return;
+         // .kpi-origen, .comparativa-* ya estan definidas en styles.css (el
+         // tema Hallmark); aqui solo quedan los ajustes responsive que no
+         // tienen hueco propio en la hoja de estilos principal.
          var css = ""
-           + ".kpi-origen{display:block;font-size:11px;opacity:.65;margin-top:2px;font-style:italic}"
-           + ".kpi-origen[data-tipo='real']{color:#1a7a4f}"
-           + ".comparativa-box{margin:16px 0;padding:16px;border-radius:12px;}"
            + "@media (max-width: 820px){.mini-stat{min-width:0 !important;}table{font-size:13px;}.chart-box{overflow-x:auto;}}"
-           + "@media (max-width: 560px){.panel{padding:12px !important;}}";
+           + "@media (max-width: 560px){.panel{padding:var(--space-sm,12px) !important;}}";
          var s = document.createElement("style");
          s.id = "fase2-estilos";
          s.textContent = css;

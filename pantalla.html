@@ -3,40 +3,48 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stock · Vilamarina</title>
+<title>Stock: Vilamarina</title>
+<meta name="description" content="Pantalla de solo lectura con el stock en vivo del material de limpieza del Centro Comercial Vilamarina.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    height: 100%;
-    background: #0b1220;
-    color: #e7edf5;
-    font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
-    overflow: hidden;
-  }
+  /* Hallmark · shape: app screen (kiosk) · genre: modern-minimal · theme: Cobalt · redesign: full
+   * nav: none, single display · signature: the product grid as a shelf ledger, mono stock counts · states: login/connected/offline, ok/low/critical
+   * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0 */
+  html, body { height: 100%; background: var(--color-graphite); color: var(--color-graphite-ink); font-family: var(--font-body); }
 
   /* ---- pantalla de acceso (solo la primera vez en este PC) ---- */
   #loginKiosko {
     position: fixed; inset: 0; z-index: 50;
-    background: #0b1220;
+    background: var(--color-graphite);
     display: flex; align-items: center; justify-content: center;
   }
   #loginKiosko .caja {
-    width: 360px; background: #131c2e; border: 1px solid #1f2b42;
-    border-radius: 16px; padding: 32px 30px;
+    width: 360px; background: var(--color-graphite-2); border: var(--rule-hair) solid color-mix(in oklab, var(--color-graphite-ink) 16%, transparent);
+    border-radius: var(--radius-card); padding: var(--space-xl) var(--space-lg);
   }
-  #loginKiosko h1 { font-size: 20px; margin-bottom: 6px; }
-  #loginKiosko p.sub { font-size: 13px; color: #8a97ae; margin-bottom: 22px; }
+  #loginKiosko h1 { font-family: var(--font-display); font-weight: 600; font-size: var(--text-xl); margin-bottom: var(--space-xs); }
+  #loginKiosko p.sub { font-size: var(--text-sm); color: var(--color-graphite-muted); margin-bottom: var(--space-lg); }
   #loginKiosko input {
-    width: 100%; padding: 11px 14px; margin-bottom: 12px;
-    border-radius: 8px; border: 1px solid #2a3752; background: #0e1526;
-    color: #e7edf5; font-size: 14px;
+    width: 100%; padding: 0 var(--space-sm); min-height: 44px; margin-bottom: var(--space-sm);
+    border-radius: var(--radius-input); border: var(--rule-hair) solid var(--color-graphite-muted);
+    background: var(--color-graphite); color: var(--color-graphite-ink); font: 400 var(--text-md) var(--font-body); box-sizing: border-box;
   }
+  #loginKiosko input:focus-visible { outline: 2px solid var(--color-accent-2); outline-offset: 2px; }
   #loginKiosko button {
-    width: 100%; padding: 11px 14px; border: none; border-radius: 8px;
-    background: #12a190; color: #04231e; font-weight: 700; font-size: 14px;
-    cursor: pointer; margin-top: 6px;
+    width: 100%; min-height: 44px; border: none; border-radius: var(--radius-input);
+    background: var(--color-accent); color: var(--color-accent-ink); font: 600 var(--text-md) var(--font-display);
+    cursor: pointer; margin-top: var(--space-2xs); box-shadow: var(--shadow-key-accent);
+    transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
   }
-  #loginKiosko .err { color: #ff8080; font-size: 13px; margin-top: 12px; min-height: 16px; }
+  #loginKiosko button:hover { transform: translateY(-1px); }
+  #loginKiosko button:active { transform: translateY(2px); box-shadow: var(--shadow-key-press); }
+  #loginKiosko button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+  #loginKiosko button:focus-visible { outline: 2px solid var(--color-accent-2); outline-offset: 2px; }
+  #loginKiosko .err { color: var(--color-error); font-size: var(--text-sm); margin-top: var(--space-sm); min-height: 16px; }
 
   /* ---- pantalla principal ---- */
   #app { display: none; flex-direction: column; height: 100vh; }
@@ -44,53 +52,54 @@
 
   .header {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 30px 56px 18px 56px; flex: none;
+    padding: var(--space-xl) var(--space-2xl) var(--space-md) var(--space-2xl); flex: none;
   }
-  .header .saludo h1 { font-size: 32px; font-weight: 700; }
-  .header .saludo .sub { font-size: 15px; color: #8a97ae; margin-top: 4px; }
+  .header .saludo h1 { font-family: var(--font-display); font-size: 2rem; font-weight: 600; }
+  .header .saludo .sub { font-size: var(--text-md); color: var(--color-graphite-muted); margin-top: var(--space-2xs); }
   .header .clock { text-align: right; }
-  .header .clock .time { font-size: 46px; font-weight: 700; line-height: 1; letter-spacing: 1px; }
-  .header .clock .date { font-size: 15px; color: #8a97ae; margin-top: 6px; text-transform: capitalize; }
+  .header .clock .time { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; font-size: 2.6rem; font-weight: 500; line-height: 1; }
+  .header .clock .date { font-size: var(--text-md); color: var(--color-graphite-muted); margin-top: var(--space-xs); text-transform: capitalize; }
 
   .grid {
     flex: 1; min-height: 0; overflow: hidden;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     grid-auto-rows: 1fr;
-    gap: 18px;
-    padding: 6px 56px;
+    gap: var(--space-md);
+    padding: var(--space-2xs) var(--space-2xl);
     align-content: start;
   }
   .card {
-    background: #131c2e; border: 1px solid #1f2b42; border-radius: 16px;
-    padding: 20px 24px; display: flex; flex-direction: column; position: relative; overflow: hidden;
+    background: var(--color-graphite-2); border: var(--rule-hair) solid color-mix(in oklab, var(--color-graphite-ink) 14%, transparent);
+    border-radius: var(--radius-card); color: var(--color-graphite-ink);
+    padding: var(--space-md) var(--space-lg); display: flex; flex-direction: column; position: relative; overflow: hidden;
   }
-  .card.crit { box-shadow: inset 0 0 0 2px rgba(255,93,93,.45); }
-  .card .cat { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: #8a97ae; margin-bottom: 6px; }
-  .card .nombre { font-size: 21px; font-weight: 700; margin-bottom: auto; line-height: 1.2; }
-  .card .stock-row { display: flex; align-items: baseline; gap: 8px; margin-top: 14px; margin-bottom: 12px; }
-  .card .stock-num { font-size: 42px; font-weight: 800; line-height: 1; }
-  .card .stock-unid { font-size: 14px; color: #8a97ae; }
-  .card .prevision { font-size: 13px; color: #8a97ae; margin-bottom: 14px; }
-  .card .barra-bg { height: 8px; border-radius: 6px; overflow: hidden; margin-bottom: 12px; background: #1f2b42; flex: none; }
-  .card .barra-fill { height: 100%; border-radius: 6px; }
-  .card .estado { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px; width: fit-content; }
-  .card .estado .puntito { width: 8px; height: 8px; border-radius: 50%; }
+  .card.crit { box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--color-error) 65%, transparent); }
+  .card .cat { font-size: var(--text-xs); color: var(--color-graphite-muted); margin-bottom: var(--space-2xs); }
+  .card .nombre { font-size: var(--text-xl); font-weight: 600; font-family: var(--font-display); margin-bottom: auto; line-height: 1.2; color: var(--color-graphite-ink); }
+  .card .stock-row { display: flex; align-items: baseline; gap: var(--space-xs); margin-top: var(--space-sm); margin-bottom: var(--space-sm); }
+  .card .stock-num { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; font-size: 2.6rem; font-weight: 500; line-height: 1; }
+  .card .stock-unid { font-size: var(--text-sm); color: var(--color-graphite-muted); }
+  .card .prevision { font-size: var(--text-sm); color: var(--color-graphite-muted); margin-bottom: var(--space-sm); }
+  .card .barra-bg { height: 8px; border-radius: var(--radius-pill); overflow: hidden; margin-bottom: var(--space-sm); background: color-mix(in oklab, var(--color-graphite-ink) 12%, transparent); flex: none; }
+  .card .barra-fill { height: 100%; border-radius: var(--radius-pill); }
+  .card .estado { display: inline-flex; align-items: center; gap: var(--space-2xs); font: 500 var(--text-sm) var(--font-display); width: fit-content; }
+  .card .estado .puntito { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
-  .ok .stock-num, .ok .barra-fill { color: #33d17a; } .ok .barra-fill { background:#33d17a; } .ok .estado { background:rgba(51,209,122,.15); color:#33d17a; } .ok .estado .puntito { background:#33d17a; }
-  .bajo .stock-num { color:#ffb648; } .bajo .barra-fill { background:#ffb648; } .bajo .estado { background:rgba(255,182,72,.15); color:#ffb648; } .bajo .estado .puntito { background:#ffb648; }
-  .crit .stock-num { color:#ff5d5d; } .crit .barra-fill { background:#ff5d5d; } .crit .estado { background:rgba(255,93,93,.15); color:#ff5d5d; } .crit .estado .puntito { background:#ff5d5d; }
+  .ok .stock-num { color: var(--color-success); } .ok .barra-fill { background: var(--color-success); } .ok .estado { color: var(--color-success); } .ok .estado .puntito { background: var(--color-success); }
+  .bajo .stock-num { color: var(--color-warning); } .bajo .barra-fill { background: var(--color-warning); } .bajo .estado { color: var(--color-warning); } .bajo .estado .puntito { background: var(--color-warning); }
+  .crit .stock-num { color: var(--color-error); } .crit .barra-fill { background: var(--color-error); } .crit .estado { color: var(--color-error); } .crit .estado .puntito { background: var(--color-error); }
 
   .footer {
     flex: none; display: flex; align-items: center; justify-content: space-between;
-    padding: 16px 56px 22px 56px; font-size: 13px; color: #8a97ae;
-    border-top: 1px solid #1f2b42;
+    padding: var(--space-sm) var(--space-2xl) var(--space-lg) var(--space-2xl); font-size: var(--text-sm); color: var(--color-graphite-muted);
+    border-top: var(--rule-hair) solid color-mix(in oklab, var(--color-graphite-ink) 12%, transparent);
   }
-  .footer .sync { display: flex; align-items: center; gap: 10px; }
-  .footer .led { width: 9px; height: 9px; border-radius: 50%; background: #2ecc71; box-shadow: 0 0 8px #2ecc71; }
-  .footer .led.off { background: #ff5d5d; box-shadow: 0 0 8px #ff5d5d; }
+  .footer .sync { display: flex; align-items: center; gap: var(--space-xs); }
+  .footer .led { width: 9px; height: 9px; border-radius: 50%; background: var(--color-success); box-shadow: 0 0 8px var(--color-success); }
+  .footer .led.off { background: var(--color-error); box-shadow: 0 0 8px var(--color-error); }
 
-  .vacio { margin: auto; text-align: center; color: #8a97ae; font-size: 16px; }
+  .vacio { margin: auto; text-align: center; color: var(--color-graphite-muted); font-size: var(--text-md); }
 </style>
 </head>
 <body>
@@ -110,7 +119,7 @@
   <div class="header">
     <div class="saludo">
       <h1 id="saludoTexto">Hola</h1>
-      <div class="sub">Stock de material de limpieza · Centre Comercial Vilamarina</div>
+      <div class="sub">Stock de material de limpieza, Centre Comercial Vilamarina</div>
     </div>
     <div class="clock">
       <div class="time" id="relojHora">--:--</div>
@@ -271,7 +280,7 @@
     const syncTexto = document.getElementById("syncTexto");
     cloudDocRef.onSnapshot(snap => {
       syncLed.classList.remove("off");
-      syncTexto.textContent = "Conectado en tiempo real · actualizado " +
+      syncTexto.textContent = "Conectado en tiempo real, actualizado " +
         new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
       if (!snap.exists) { renderPantalla([]); return; }
       const datos = snap.data();
@@ -279,7 +288,7 @@
     }, err => {
       console.error("Error al leer el stock:", err);
       syncLed.classList.add("off");
-      syncTexto.textContent = "Sin conexión — mostrando el último dato conocido";
+      syncTexto.textContent = "Sin conexión: mostrando el último dato conocido";
     });
   }
 </script>

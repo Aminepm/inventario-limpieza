@@ -3,7 +3,7 @@ Control de inventario limpieza Centro Comercial
 
 ## Estructura del codigo
 
-- `index.html`, `styles.css` — app base.
+- `index.html`, `styles.css` — app base. `tokens.css` y `base.css` son el sistema de diseño (colores, tipografía, espaciado) que `styles.css` importa; `pantalla.html` los reutiliza para la pantalla de solo lectura.
 - `js/core.js` — nucleo: tablas, pedidos, login y sincronizacion con Firebase.
 - `js/fases/` — una fase por archivo, cargadas en orden sobre el nucleo:
   - `fase1-alertas-reposicion.js` — semaforo y alertas de reposicion.
